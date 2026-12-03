@@ -1,0 +1,138 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class GameManager : MonoBehaviour
+{
+    public Sprite floorSprite;
+    public Sprite wallSprite;
+    public Sprite crateSprite;
+    public Sprite socketSprite;
+    public Sprite puddleSprite;
+    public Sprite sparkSprite;
+    public Sprite hatchClosedSprite;
+    public Sprite hatchOpenSprite;
+    public Sprite playerFront;
+    public Sprite playerBack;
+    public Sprite playerSide;
+
+    string[][] levels = new string[][]
+    {
+        new string[]
+        {
+            "##########",
+            "#P.......#",
+            "#..C...S.#",
+            "#......###",
+            "#......~H#",
+            "##########"
+        }
+    };
+
+    int level = 0;
+
+    char[,] map;
+    GameObject[,] crates;
+    int width;
+    int height;
+    int playerX;
+    int playerY;
+
+    GameObject board;
+    GameObject player;
+    GameObject hatch;
+    List<GameObject> sparks = new List<GameObject>();
+
+    void Start()
+    {
+        LoadLevel();
+    }
+
+    void LoadLevel()
+    {
+        if (board != null)
+        {
+            Destroy(board);
+        }
+
+        board = new GameObject("Board");
+        sparks.Clear();
+
+        string[] rows = levels[level];
+        height = rows.Length;
+        width = rows[0].Length;
+        map = new char[width, height];
+        crates = new GameObject[width, height];
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                char c = rows[y][x];
+                map[x, y] = c;
+
+                MakeSprite(floorSprite, x, y, 0, false);
+
+                if (c == '#')
+                {
+                    MakeSprite(wallSprite, x, y, 10 + y, true);
+                }
+                if (c == 'S')
+                {
+                    GameObject socket = MakeSprite(socketSprite, x, y, 1, false);
+                    socket.transform.localScale = new Vector3(4, 4, 1);
+                }
+                if (c == '~')
+                {
+                    MakeSprite(puddleSprite, x, y, 1, false);
+                    GameObject spark = MakeSprite(sparkSprite, x, y, 2, false);
+                    spark.transform.localScale = new Vector3(4, 4, 1);
+                    sparks.Add(spark);
+                }
+                if (c == 'H')
+                {
+                    hatch = MakeSprite(hatchClosedSprite, x, y, 10 + y, true);
+                }
+                if (c == 'C')
+                {
+                    crates[x, y] = MakeSprite(crateSprite, x, y, 10 + y, true);
+                    map[x, y] = '.';
+                }
+                if (c == 'P')
+                {
+                    playerX = x;
+                    playerY = y;
+                    map[x, y] = '.';
+                }
+            }
+        }
+
+        player = MakeSprite(playerFront, playerX, playerY, 10 + playerY, true);
+
+        Camera cam = Camera.main;
+        cam.transform.position = new Vector3((width - 1) / 2f, -(height - 1) / 2f, -10);
+        float sizeForHeight = height / 2f + 1.5f;
+        float sizeForWidth = (width / 2f + 1) / cam.aspect;
+        cam.orthographicSize = Mathf.Max(sizeForHeight, sizeForWidth);
+
+    }
+
+    GameObject MakeSprite(Sprite sprite, int x, int y, int order, bool tall)
+    {
+        GameObject obj = new GameObject(sprite.name);
+        obj.transform.parent = board.transform;
+        obj.transform.position = GetPosition(x, y, tall);
+        SpriteRenderer sr = obj.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        sr.sortingOrder = order;
+        return obj;
+    }
+
+    Vector3 GetPosition(int x, int y, bool tall)
+    {
+        if (tall)
+        {
+            return new Vector3(x, -y - 0.5f, 0);
+        }
+        return new Vector3(x, -y, 0);
+    }
+}
