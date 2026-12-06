@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class GameManager : MonoBehaviour
 {
@@ -45,6 +46,32 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         LoadLevel();
+    }
+
+    void Update()
+    {
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+        {
+            return;
+        }
+
+        if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
+        {
+            Move(0, -1);
+        }
+        else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
+        {
+            Move(0, 1);
+        }
+        else if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
+        {
+            Move(-1, 0);
+        }
+        else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
+        {
+            Move(1, 0);
+        }
     }
 
     void LoadLevel()
@@ -134,5 +161,48 @@ public class GameManager : MonoBehaviour
             return new Vector3(x, -y - 0.5f, 0);
         }
         return new Vector3(x, -y, 0);
+    }
+
+    void Move(int dx, int dy)
+    {
+        SpriteRenderer playerRenderer = player.GetComponent<SpriteRenderer>();
+        if (dy == -1)
+        {
+            playerRenderer.sprite = playerBack;
+            playerRenderer.flipX = false;
+        }
+        if (dy == 1)
+        {
+            playerRenderer.sprite = playerFront;
+            playerRenderer.flipX = false;
+        }
+        if (dx != 0)
+        {
+            playerRenderer.sprite = playerSide;
+            playerRenderer.flipX = dx > 0;
+        }
+
+        int nextX = playerX + dx;
+        int nextY = playerY + dy;
+        char next = map[nextX, nextY];
+
+        if (next == '#')
+        {
+            return;
+        }
+        if (next == 'H')
+        {
+            return;
+        }
+
+        if (crates[nextX, nextY] != null)
+        {
+            return;
+        }
+
+        playerX = nextX;
+        playerY = nextY;
+        player.transform.position = GetPosition(playerX, playerY, true);
+        playerRenderer.sortingOrder = 10 + playerY;
     }
 }
