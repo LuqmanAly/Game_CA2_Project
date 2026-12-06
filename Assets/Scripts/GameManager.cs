@@ -197,7 +197,20 @@ public class GameManager : MonoBehaviour
 
         if (crates[nextX, nextY] != null)
         {
-            return;
+            int crateX = nextX + dx;
+            int crateY = nextY + dy;
+            char behind = map[crateX, crateY];
+
+            if (behind == '#' || behind == 'H' || behind == '~' || crates[crateX, crateY] != null)
+            {
+                return;
+            }
+
+            GameObject crate = crates[nextX, nextY];
+            crates[nextX, nextY] = null;
+            crates[crateX, crateY] = crate;
+            crate.transform.position = GetPosition(crateX, crateY, true);
+            crate.GetComponent<SpriteRenderer>().sortingOrder = 10 + crateY;
         }
 
         playerX = nextX;
