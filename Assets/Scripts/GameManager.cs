@@ -37,6 +37,7 @@ public class GameManager : MonoBehaviour
     int height;
     int playerX;
     int playerY;
+    bool powerOff = false;
 
     GameObject board;
     GameObject player;
@@ -71,6 +72,12 @@ public class GameManager : MonoBehaviour
         else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
         {
             Move(1, 0);
+        }
+
+        bool blink = (int)(Time.time * 6) % 2 == 0;
+        for (int i = 0; i < sparks.Count; i++)
+        {
+            sparks[i].SetActive(!powerOff && blink);
         }
     }
 
@@ -141,6 +148,7 @@ public class GameManager : MonoBehaviour
         float sizeForWidth = (width / 2f + 1) / cam.aspect;
         cam.orthographicSize = Mathf.Max(sizeForHeight, sizeForWidth);
 
+        CheckPower();
     }
 
     GameObject MakeSprite(Sprite sprite, int x, int y, int order, bool tall)
@@ -190,7 +198,7 @@ public class GameManager : MonoBehaviour
         {
             return;
         }
-        if (next == 'H')
+        if (next == 'H' && !powerOff)
         {
             return;
         }
@@ -217,5 +225,31 @@ public class GameManager : MonoBehaviour
         playerY = nextY;
         player.transform.position = GetPosition(playerX, playerY, true);
         playerRenderer.sortingOrder = 10 + playerY;
+
+        CheckPower();
+    }
+
+    void CheckPower()
+    {
+        powerOff = true;
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                if (map[x, y] == 'S' && crates[x, y] == null)
+                {
+                    powerOff = false;
+                }
+            }
+        }
+
+        if (powerOff)
+        {
+            hatch.GetComponent<SpriteRenderer>().sprite = hatchOpenSprite;
+        }
+        else
+        {
+            hatch.GetComponent<SpriteRenderer>().sprite = hatchClosedSprite;
+        }
     }
 }
