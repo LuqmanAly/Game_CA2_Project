@@ -30,6 +30,7 @@ public class GameManager : MonoBehaviour
     };
 
     int level = 0;
+    string state = "play";
 
     char[,] map;
     GameObject[,] crates;
@@ -57,21 +58,30 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
+        if (keyboard.rKey.wasPressedThisFrame)
         {
-            Move(0, -1);
+            LoadLevel();
+            return;
         }
-        else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
+
+        if (state == "play")
         {
-            Move(0, 1);
-        }
-        else if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
-        {
-            Move(-1, 0);
-        }
-        else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
-        {
-            Move(1, 0);
+            if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
+            {
+                Move(0, -1);
+            }
+            else if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
+            {
+                Move(0, 1);
+            }
+            else if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame)
+            {
+                Move(-1, 0);
+            }
+            else if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame)
+            {
+                Move(1, 0);
+            }
         }
 
         bool blink = (int)(Time.time * 6) % 2 == 0;
@@ -149,6 +159,7 @@ public class GameManager : MonoBehaviour
         cam.orthographicSize = Mathf.Max(sizeForHeight, sizeForWidth);
 
         CheckPower();
+        state = "play";
     }
 
     GameObject MakeSprite(Sprite sprite, int x, int y, int order, bool tall)
@@ -227,6 +238,11 @@ public class GameManager : MonoBehaviour
         playerRenderer.sortingOrder = 10 + playerY;
 
         CheckPower();
+
+        if (map[playerX, playerY] == '~' && !powerOff)
+        {
+            state = "dead";
+        }
     }
 
     void CheckPower()
