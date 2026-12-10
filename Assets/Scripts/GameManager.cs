@@ -75,7 +75,7 @@ public class GameManager : MonoBehaviour
     };
 
     int level = 0;
-    string state = "play";
+    string state = "menu";
 
     char[,] map;
     GameObject[,] crates;
@@ -90,11 +90,6 @@ public class GameManager : MonoBehaviour
     GameObject hatch;
     List<GameObject> sparks = new List<GameObject>();
 
-    void Start()
-    {
-        LoadLevel();
-    }
-
     void Update()
     {
         Keyboard keyboard = Keyboard.current;
@@ -103,8 +98,21 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        if (state == "menu")
+        {
+            if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+            {
+                StartGame();
+            }
+            return;
+        }
+
         if (state == "won")
         {
+            if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+            {
+                StartGame();
+            }
             return;
         }
 
@@ -139,6 +147,21 @@ public class GameManager : MonoBehaviour
         {
             sparks[i].SetActive(!powerOff && blink);
         }
+    }
+
+    void StartGame()
+    {
+        level = 0;
+        LoadLevel();
+    }
+
+    void GoToMenu()
+    {
+        if (board != null)
+        {
+            Destroy(board);
+        }
+        state = "menu";
     }
 
     void LoadLevel()
@@ -330,6 +353,71 @@ public class GameManager : MonoBehaviour
         else
         {
             hatch.GetComponent<SpriteRenderer>().sprite = hatchClosedSprite;
+        }
+    }
+
+    void OnGUI()
+    {
+        GUIStyle title = new GUIStyle(GUI.skin.label);
+        title.fontSize = 48;
+        title.alignment = TextAnchor.MiddleCenter;
+
+        GUIStyle text = new GUIStyle(GUI.skin.label);
+        text.fontSize = 20;
+        text.alignment = TextAnchor.MiddleCenter;
+
+        GUIStyle small = new GUIStyle(GUI.skin.label);
+        small.fontSize = 18;
+
+        GUIStyle button = new GUIStyle(GUI.skin.button);
+        button.fontSize = 22;
+
+        float centerX = Screen.width / 2f;
+        float centerY = Screen.height / 2f;
+
+        if (state == "menu")
+        {
+            GUI.Label(new Rect(centerX - 300, centerY - 150, 600, 80), "Beacon Below", title);
+            GUI.Label(new Rect(centerX - 300, centerY - 60, 600, 40), "Push the relay crate onto the socket to cut the power.", text);
+            if (GUI.Button(new Rect(centerX - 80, centerY + 20, 160, 50), "Play", button))
+            {
+                StartGame();
+            }
+            GUI.Label(new Rect(centerX - 300, centerY + 90, 600, 40), "WASD / Arrows to move    R to restart", text);
+        }
+
+        if (state == "play" || state == "dead")
+        {
+            string power = "ON";
+            if (powerOff)
+            {
+                power = "OFF";
+            }
+            GUI.Label(new Rect(20, 10, 400, 30), "Level " + (level + 1) + " / " + levels.Length, small);
+            GUI.Label(new Rect(20, 35, 400, 30), "Power: " + power, small);
+            GUI.Label(new Rect(20, 60, 500, 30), "WASD / Arrows to move, R to restart", small);
+        }
+
+        if (state == "dead")
+        {
+            GUI.Label(new Rect(centerX - 300, centerY - 100, 600, 80), "You got shocked!", title);
+            if (GUI.Button(new Rect(centerX - 80, centerY - 10, 160, 50), "Retry (R)", button))
+            {
+                LoadLevel();
+            }
+        }
+
+        if (state == "won")
+        {
+            GUI.Label(new Rect(centerX - 300, centerY - 120, 600, 80), "You escaped!", title);
+            if (GUI.Button(new Rect(centerX - 170, centerY - 10, 160, 50), "Play again", button))
+            {
+                StartGame();
+            }
+            if (GUI.Button(new Rect(centerX + 10, centerY - 10, 160, 50), "Main menu", button))
+            {
+                GoToMenu();
+            }
         }
     }
 }
