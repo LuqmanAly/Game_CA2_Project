@@ -26,6 +26,51 @@ public class GameManager : MonoBehaviour
             "#......###",
             "#......~H#",
             "##########"
+        },
+        new string[]
+        {
+            "##########",
+            "#P.......#",
+            "#..C.....#",
+            "#.....S..#",
+            "#~~~~~~~~#",
+            "#...H....#",
+            "##########"
+        },
+        new string[]
+        {
+            "###########",
+            "#P...#....#",
+            "#.C..#.C..#",
+            "#....#....#",
+            "#.S.....S.#",
+            "#####~#####",
+            "#####H#####"
+        },
+        new string[]
+        {
+            "############",
+            "#P...#.....#",
+            "#.C..#.##S.#",
+            "#..#.#.....#",
+            "#..........#",
+            "#.#..#.....#",
+            "######~~~###",
+            "######~H~###",
+            "############"
+        },
+        new string[]
+        {
+            "############",
+            "#P..#......#",
+            "#.C.#.#C#..#",
+            "#...#......#",
+            "#.#...##.S.#",
+            "#.C.#......#",
+            "#S..#.#~~~~#",
+            "#####.#~##H#",
+            "#####...~###",
+            "############"
         }
     };
 
@@ -54,6 +99,11 @@ public class GameManager : MonoBehaviour
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
+        {
+            return;
+        }
+
+        if (state == "won")
         {
             return;
         }
@@ -242,6 +292,20 @@ public class GameManager : MonoBehaviour
         if (map[playerX, playerY] == '~' && !powerOff)
         {
             state = "dead";
+        }
+
+        if (map[playerX, playerY] == 'H' && powerOff)
+        {
+            level++;
+            if (level >= levels.Length)
+            {
+                Destroy(board);
+                state = "won";
+            }
+            else
+            {
+                LoadLevel();
+            }
         }
     }
 
